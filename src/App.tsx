@@ -149,13 +149,13 @@ function gameReducer(state: Session, action: Action): Session {
         players: state.players.map((p) =>
           p.id === action.playerId
             ? {
-                ...p,
-                active: true,
-                stacksBought:
-                  state.phase === "playing"
-                    ? Math.max(1, p.stacksBought)
-                    : p.stacksBought,
-              }
+              ...p,
+              active: true,
+              stacksBought:
+                state.phase === "playing"
+                  ? Math.max(1, p.stacksBought)
+                  : p.stacksBought,
+            }
             : p
         ),
       };
