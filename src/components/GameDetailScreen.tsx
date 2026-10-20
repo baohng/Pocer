@@ -9,6 +9,7 @@ import {
   SUBMIT_STATUS_LABEL,
   getAccountingMonthKey,
 } from "../utils/history";
+import TipNote from "./TipNote";
 import { useResubmit } from "../hooks/useResubmit";
 
 interface Props {
@@ -100,6 +101,8 @@ export default function GameDetailScreen({ record, dispatch }: Props) {
           </div>
         ))}
       </div>
+
+      <TipNote results={results} />
 
       {totalNet !== 0 && (
         <div className="sanity-warning">

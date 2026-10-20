@@ -2,6 +2,7 @@ import { useState, type Dispatch } from "react";
 import type { Player, Action } from "../types";
 import { formatVND, formatChips } from "../utils/format";
 import { getResults } from "../utils/results";
+import TipNote from "./TipNote";
 import { useCountUp } from "../hooks/useCountUp";
 
 interface Props {
@@ -83,7 +84,7 @@ export default function SummaryScreen({ players, dispatch }: Props) {
   function handleCopy() {
     const lines = results.map(
       (r) =>
-        `${r.name}: ${formatVND(r.netVND)}`
+        `${r.name}: ${formatVND(r.netVND)}${r.isDealer ? " (dealer)" : ""}${r.tipVND < 0 ? ` (incl. tip ${formatVND(r.tipVND)})` : ""}`
     );
     const text = `Pocer Results\n${"=".repeat(30)}\n${lines.join("\n")}\n${"=".repeat(30)}\nTotal: ${formatVND(totalNet)}`;
     navigator.clipboard.writeText(text);
@@ -115,6 +116,8 @@ export default function SummaryScreen({ players, dispatch }: Props) {
           </div>
         ))}
       </div>
+
+      <TipNote results={results} />
 
       {totalNet !== 0 && (
         <div className="sanity-warning">

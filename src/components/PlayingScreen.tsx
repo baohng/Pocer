@@ -195,7 +195,7 @@ export default function PlayingScreen({ players, buyLog, undoneEntry, dispatch }
               <div className="player-info">
                 <span className="player-name">
                   {player.seat !== null && (
-                    <span className="seat-badge">{player.seat}</span>
+                    <span className={`seat-badge${player.isDealer ? " dealer" : ""}`}>{player.seat}</span>
                   )}
                   {player.name}
                   {player.cashedOut && <span className="badge-left">Left</span>}

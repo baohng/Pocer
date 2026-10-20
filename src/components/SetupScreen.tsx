@@ -96,6 +96,7 @@ export default function SetupScreen({ players, dispatch }: Props) {
 
       <div className="setup-info">
         <p>Each player buys in 1 stack (2,000 chips = 50.000 VND)</p>
+        <p>The player seated at seat n-1 after the shuffle deals and gets a tip from the winners (max 50.000 VND).</p>
       </div>
 
       <button

@@ -1,5 +1,5 @@
 import type { GameRecord, Player } from "../types";
-import { CHIPS_PER_STACK, VND_PER_CHIP } from "../constants";
+import { getNetsVND } from "./results";
 import { buildGameLabels } from "./history";
 import { displayName, formatVND } from "./format";
 
@@ -47,10 +47,8 @@ export interface MonthFacts {
   players: PlayerFacts[]; // descending by net
 }
 
-function netOf(player: Player): number {
-  const boughtIn = player.stacksBought * CHIPS_PER_STACK;
-  const returned = player.chipsReturned ?? 0;
-  return (returned - boughtIn) * VND_PER_CHIP;
+function netOf(player: Player, game: GameRecord): number {
+  return getNetsVND(game.players).get(player.id) ?? 0;
 }
 
 function stdevOf(values: number[]): number {
@@ -106,7 +104,7 @@ function buildPlayerFacts(
   for (const [i, game] of games.entries()) {
     const player = game.players.find((p) => p.name === name);
     if (!player || !player.active) continue; // absent that night: no point on their curve
-    const net = netOf(player);
+    const net = netOf(player, game);
     running += net;
     stacks += player.stacksBought;
     nets.push(net);

@@ -1,6 +1,5 @@
 import type { Player } from "../types";
-import { CHIPS_PER_STACK, VND_PER_CHIP } from "../constants";
-import { getTotalBuyInVND } from "./results";
+import { getNetsVND, getTotalBuyInVND } from "./results";
 
 export const APPS_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbxtwxB0MVgEwbG6vkW6z2JQHl0VrhG35F8Og5tgt2EsuJCI3DTqixGsBYY-PNnswRSJrQ/exec";
@@ -23,12 +22,9 @@ export async function submitGameResult(
   }
   const sheetName = `${shifted.getMonth() + 1}/${shifted.getFullYear()}`;
 
-  const netsK = players.map((p) => {
-    if (!p.active) return 0;
-    const boughtIn = p.stacksBought * CHIPS_PER_STACK;
-    const returned = p.chipsReturned ?? 0;
-    return ((returned - boughtIn) * VND_PER_CHIP) / 1000;
-  });
+  // Post-tip nets: the dealer's tip is folded in, so the row still sums to 0.
+  const nets = getNetsVND(players);
+  const netsK = players.map((p) => (nets.get(p.id) ?? 0) / 1000);
 
   const totalBuyInK = getTotalBuyInVND(players) / 1000;
 

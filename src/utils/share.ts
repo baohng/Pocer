@@ -10,8 +10,8 @@ const JOIN_PREFIX = "join=";
 
 // Compact wire format: arrays instead of objects, short phase codes.
 // ph: 1=playing, 2=cashout
-// pl: [name, active(0|1), stacksBought, chipsReturned(-1=null), cashedOut(0|1)]
-type CompactPlayer = [string, 0 | 1, number, number, 0 | 1];
+// pl: [name, active(0|1), stacksBought, chipsReturned(-1=null), cashedOut(0|1), isDealer(0|1)]
+type CompactPlayer = [string, 0 | 1, number, number, 0 | 1, 0 | 1];
 interface CompactPayload {
   ph: 1 | 2;
   pl: CompactPlayer[];
@@ -26,6 +26,7 @@ function toCompact(session: Session): CompactPayload {
       p.stacksBought,
       p.chipsReturned === null ? -1 : p.chipsReturned,
       p.cashedOut ? 1 : 0,
+      p.isDealer ? 1 : 0,
     ]),
   };
 }
@@ -47,6 +48,7 @@ function fromCompact(raw: unknown): Session | null {
       chipsReturned: row[3] === -1 ? null : Number(row[3]),
       cashedOut: row[4] === 1,
       seat: null,
+      isDealer: row[5] === 1,
     };
   });
 

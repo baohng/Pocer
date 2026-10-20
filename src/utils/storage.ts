@@ -8,6 +8,7 @@ function migratePlayers(players: Player[]): Player[] {
     active: p.active ?? true,
     cashedOut: p.cashedOut ?? false,
     seat: p.seat ?? null,
+    isDealer: p.isDealer ?? false,
   }));
 }
 

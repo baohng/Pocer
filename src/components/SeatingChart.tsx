@@ -25,7 +25,7 @@ export default function SeatingChart({ players }: Props) {
       {seated.map((player, i) => (
         <div
           key={player.id}
-          className="seat item-animated"
+          className={`seat item-animated${player.isDealer ? " dealer" : ""}`}
           style={{
             left: `${positions[i].x}%`,
             top: `${positions[i].y}%`,

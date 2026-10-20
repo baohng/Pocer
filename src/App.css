@@ -1349,6 +1349,14 @@
   line-height: 1;
 }
 
+.seat.dealer {
+  border-color: var(--red);
+}
+
+.seat.dealer .seat-number {
+  color: var(--red);
+}
+
 .seat-name {
   font-size: 10px;
   font-weight: 600;
@@ -1373,6 +1381,26 @@
   background: var(--green-bg);
   border-radius: 9px;
   vertical-align: middle;
+}
+
+.seat-badge.dealer {
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+.tip-note {
+  background: var(--red-bg);
+  border: 1px solid var(--red);
+  border-radius: var(--radius-sm);
+  color: var(--text-heading);
+  font-size: 13px;
+  padding: 10px 12px;
+  margin-top: 12px;
+}
+
+.tip-note ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
 }
 
 /* --- Seating reveal screen --- */

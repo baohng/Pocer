@@ -6,6 +6,7 @@ export interface Player {
   chipsReturned: number | null;
   cashedOut: boolean;
   seat: number | null; // 1-based seat assigned at game start; null until then
+  isDealer: boolean; // set by the seat shuffle: whoever sits at seat n-1; plays too, takes tips
 }
 
 export type Phase = "setup" | "playing" | "cashout" | "summary";

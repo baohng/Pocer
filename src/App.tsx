@@ -40,10 +40,12 @@ function createPlayer(name: string): Player {
     chipsReturned: null,
     cashedOut: false,
     seat: null,
+    isDealer: false,
   };
 }
 
-/** Assign random 1-based seats to the active players; inactive get null. */
+/** Assign random 1-based seats to the active players; inactive get null. Whoever
+ *  lands on the second-to-last seat (n - 1) is the dealer for this shuffle. */
 function assignRandomSeats(players: Player[]): Player[] {
   const activeIds = players.filter((p) => p.active).map((p) => p.id);
   // Fisher–Yates shuffle of the active ids → seat order.
@@ -52,7 +54,11 @@ function assignRandomSeats(players: Player[]): Player[] {
     [activeIds[i], activeIds[j]] = [activeIds[j], activeIds[i]];
   }
   const seatById = new Map(activeIds.map((id, i) => [id, i + 1]));
-  return players.map((p) => ({ ...p, seat: seatById.get(p.id) ?? null }));
+  const dealerSeat = Math.max(1, activeIds.length - 1);
+  return players.map((p) => {
+    const seat = seatById.get(p.id) ?? null;
+    return { ...p, seat, isDealer: seat === dealerSeat };
+  });
 }
 
 function createInitialSession(): Session {
@@ -138,7 +144,7 @@ function gameReducer(state: Session, action: Action): Session {
       return {
         ...state,
         players: state.players.map((p) =>
-          p.id === action.playerId ? { ...p, active: false } : p
+          p.id === action.playerId ? { ...p, active: false, isDealer: false } : p
         ),
       };
     }

@@ -1,5 +1,5 @@
 import type { GameRecord } from "../types";
-import { CHIPS_PER_STACK, VND_PER_CHIP } from "../constants";
+import { getNetsVND } from "./results";
 
 export interface NetWorthPoint {
   label: string; // e.g. "27/07" or "27/07 #2" for a same-day rematch
@@ -128,9 +128,7 @@ export function buildNetWorthSeries(history: GameRecord[]): PlayerNetWorthSeries
     for (const [i, g] of games.entries()) {
       const player = g.players.find((p) => p.name === name);
       if (player && player.active) {
-        const boughtIn = player.stacksBought * CHIPS_PER_STACK;
-        const returned = player.chipsReturned ?? 0;
-        running += (returned - boughtIn) * VND_PER_CHIP;
+        running += getNetsVND(g.players).get(player.id) ?? 0;
       }
       points.push({ label: labels[i], gameId: g.id, cumulative: running });
     }
