@@ -4,12 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-- `npm run dev` — Vite dev server with HMR
-- `npm run build` — type-check (`tsc -b`) then Vite production build
-- `npm run lint` — ESLint across the repo
-- `npm run preview` — preview the production build
+Standard Vite scripts; see `package.json`. No test framework is configured.
 
-No test framework is configured.
+`npm run build` runs `tsc -b`, which type-checks three projects: `src` (browser
+settings), `vite.config.ts`, and `api` (Vercel functions). The api project
+deliberately mirrors Vercel's own settings — `nodenext` resolution, no Node
+types — so relative imports there need explicit `.js` extensions and `api/`
+must not import from `src/`. Without that project in the build, api-only type
+errors stay invisible locally and fail the deploy instead.
 
 ## Architecture
 
@@ -17,12 +19,7 @@ Pocer is a single-page React 19 + TypeScript + Vite app for tracking a poker cas
 
 ### State model
 
-One `Session` object (`src/types.ts`) drives the entire UI. It has a `phase` field (`"setup" | "playing" | "cashout" | "summary"`) and a `players` array. `App.tsx` renders exactly one screen per phase:
-
-- `SetupScreen` → edit roster, toggle `active`, then `START_GAME`
-- `PlayingScreen` → `BUY_STACK` / `UNDO_BUY`, then `END_GAME`
-- `CashoutScreen` → enter `chipsReturned` per player, then `CALCULATE`
-- `SummaryScreen` → show net results, submit to Google Sheets, then `RESET`
+One `Session` object (`src/types.ts`) drives the entire UI. It has a `phase` field and a `players` array, and `App.tsx` renders exactly one screen per phase.
 
 All mutations go through the reducer's `Action` union — don't mutate session state from components. The reducer enforces invariants (e.g. a game can't start with fewer than 2 active players; `UNDO_BUY` can't go below 1 stack).
 
@@ -45,14 +42,14 @@ Any monetary calculation (net P&L, totals) should derive from these constants, n
 
 `utils/api.ts` posts the final results to a Google Apps Script web app (`APPS_SCRIPT_URL`). Two non-obvious rules:
 
-1. **Sheet name is month/year of the session**, but if `endTime.getDate() >= 26`, it rolls forward to the next month's sheet (the friend group's accounting month starts on the 26th).
-2. The row format is `[formattedEndTime, ...netPerPlayerInThousandsVND, totalBuyInThousandsVND]`. Player order in the row matches the order of `players` in the session — inactive players contribute `0`, but still occupy a column. Don't filter inactive players out of the row.
+1. **Sheet name is month/year of the session**, but rolls forward to the next month's sheet when the friend group's accounting month has started (it starts on the 26th): either `endTime.getDate() >= 26`, or — when the 25th falls on a Saturday — from 2pm on the 24th.
+2. The row format is `[totalBuyInThousandsVND, formattedEndTime, ...netPerPlayerInThousandsVND]`. The total comes FIRST, before the timestamp. Player order in the row matches the order of `players` in the session — inactive players contribute `0`, but still occupy a column. Don't filter inactive players out of the row.
 
 The request uses `Content-Type: text/plain` to avoid CORS preflight against Apps Script.
 
 ### Styling
 
-CSS custom properties in `src/index.css` define the dark theme (`--bg`, `--bg-card`, `--primary`, etc.). Component styles live in `src/App.css`. The root container is capped at `max-width: 480px` — this is a mobile-first layout, not a responsive desktop app.
+CSS custom properties in `src/index.css` define the dark theme (`--bg`, `--bg-card`, `--primary`, etc.). Component styles live in `src/App.css`. The root container is capped at `max-width: 480px` — treat this as a mobile-first layout. The one exception is the stats screen, which widens past the cap on laptops: `App.tsx` toggles `body.wide-view` while it is open, and a `@media (min-width: 900px)` block in `App.css` keys off that class. Don't widen other screens without the same deliberate opt-in.
 
 ### Default roster
 
