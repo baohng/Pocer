@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type Dispatch } from "react";
+import { useCallback, useEffect, useMemo, useState, type Dispatch, type FormEvent } from "react";
 import {
   CartesianGrid,
   Line,
@@ -11,6 +11,7 @@ import {
 import type { GameRecord, Action } from "../types";
 import { buildNetWorthSeries, groupGamesByAccountingMonth } from "../utils/history";
 import { displayName, formatVND } from "../utils/format";
+import { STATS_HIDDEN_NAME, STATS_SECRET } from "../constants";
 import { buildMonthFacts } from "../utils/analytics";
 import {
   fetchCachedInsight,
@@ -84,7 +85,47 @@ export default function StatsScreen({ history, dispatch }: Props) {
   const activeGroup = monthGroups[activeIndex];
   const monthGames = useMemo(() => activeGroup?.games ?? [], [activeGroup]);
 
-  const series = useMemo(() => buildNetWorthSeries(monthGames), [monthGames]);
+  // One player stays off this screen until the secret is entered. Hiding is
+  // purely presentational: the games themselves are untouched, so every other
+  // player's line and net (tips included) is exactly what it would be anyway.
+  // Deliberately not persisted -- leaving the screen locks it again.
+  const [unlocked, setUnlocked] = useState(false);
+  const [secretOpen, setSecretOpen] = useState(false);
+  const [secretInput, setSecretInput] = useState("");
+  const [secretError, setSecretError] = useState(false);
+  const isHidden = useCallback(
+    (name: string) => !unlocked && name.trim().toLowerCase() === STATS_HIDDEN_NAME,
+    [unlocked]
+  );
+
+  function onSecretButton() {
+    if (unlocked) {
+      setUnlocked(false);
+      setVisible(null); // a selection may hold the line that is about to vanish
+      return;
+    }
+    setSecretOpen((open) => !open);
+    setSecretInput("");
+    setSecretError(false);
+  }
+
+  function submitSecret(e: FormEvent) {
+    e.preventDefault();
+    if (secretInput === STATS_SECRET) {
+      setUnlocked(true);
+      setSecretOpen(false);
+      setSecretInput("");
+      setSecretError(false);
+      setVisible(null);
+    } else {
+      setSecretError(true);
+    }
+  }
+
+  const series = useMemo(
+    () => buildNetWorthSeries(monthGames).filter((s) => !isHidden(s.name)),
+    [monthGames, isHidden]
+  );
 
   // null means "every line is shown". A non-null set is an explicit selection;
   // it never goes empty — emptying it falls back to null so the chart is never
@@ -127,10 +168,12 @@ export default function StatsScreen({ history, dispatch }: Props) {
   // --- AI insight -------------------------------------------------------
   // Scope follows the chart: soloing a player switches the analysis to them.
   const focus = visible !== null && visible.size === 1 ? Array.from(visible)[0] : null;
-  const facts = useMemo(
-    () => buildMonthFacts(activeGroup?.key ?? "", monthGames),
-    [activeGroup, monthGames]
-  );
+  const facts = useMemo(() => {
+    // Filter after building, not before: nets depend on the whole table
+    // (dealer tips), so dropping a player from the games would skew the rest.
+    const all = buildMonthFacts(activeGroup?.key ?? "", monthGames);
+    return { ...all, players: all.players.filter((p) => !isHidden(p.key)) };
+  }, [activeGroup, monthGames, isHidden]);
   const cacheKey = insightKey(facts.monthKey, focus);
   const factsHash = useMemo(() => hashFacts(facts), [facts]);
 
@@ -206,6 +249,14 @@ export default function StatsScreen({ history, dispatch }: Props) {
         <div className="section-header-actions">
           <button
             className="stats-theme-btn"
+            onClick={onSecretButton}
+            aria-label={unlocked ? "Hide secret player" : "Enter secret"}
+            title={unlocked ? "Lock" : "Secret"}
+          >
+            {unlocked ? "🔓" : "🔒"}
+          </button>
+          <button
+            className="stats-theme-btn"
             onClick={() => setTheme(isLight ? "dark" : "light")}
             aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
             title={isLight ? "Dark theme" : "Light theme"}
@@ -215,6 +266,26 @@ export default function StatsScreen({ history, dispatch }: Props) {
           <span className="player-count">{monthGames.length} games</span>
         </div>
       </div>
+
+      {secretOpen && (
+        <form className="stats-secret" onSubmit={submitSecret}>
+          <input
+            type="password"
+            className="player-name-input"
+            placeholder="Mật khẩu"
+            value={secretInput}
+            autoFocus
+            onChange={(e) => {
+              setSecretInput(e.target.value);
+              setSecretError(false);
+            }}
+          />
+          <button type="submit" className="stats-legend-reset">
+            Mở
+          </button>
+        </form>
+      )}
+      {secretOpen && secretError && <p className="ai-error">Sai mật khẩu</p>}
 
       {monthGroups.length > 0 && (
         <div className="stats-month-nav">

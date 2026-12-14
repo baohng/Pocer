@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, type Dispatch } from "react";
 import type { Player, Action, BuyEntry } from "../types";
 import { CHIPS_PER_STACK, VND_PER_STACK } from "../constants";
-import { formatChips } from "../utils/format";
+import { displayName, formatChips, storedName } from "../utils/format";
 import SeatingChart from "./SeatingChart";
 
 interface Props {
@@ -95,7 +95,7 @@ export default function PlayingScreen({ players, buyLog, undoneEntry, dispatch }
   }
 
   function handleAddPlayer() {
-    const name = newPlayerName.trim();
+    const name = storedName(newPlayerName.trim());
     if (!name) return;
     const isDuplicate = activePlayers.some(
       (p) => p.name.trim().toLowerCase() === name.toLowerCase()
@@ -172,14 +172,14 @@ export default function PlayingScreen({ players, buyLog, undoneEntry, dispatch }
             onClick={handleUndoLast}
             disabled={!canUndo}
           >
-            ↩ Undo{canUndo ? ` ${lastBuy!.playerName}` : ""}
+            ↩ Undo{canUndo ? ` ${displayName(lastBuy!.playerName)}` : ""}
           </button>
           <button
             className="btn btn-redo btn-redo-global"
             onClick={handleRedoLast}
             disabled={!canRedo}
           >
-            ↪ Redo{canRedo ? ` ${undoneEntry!.playerName}` : ""}
+            ↪ Redo{canRedo ? ` ${displayName(undoneEntry!.playerName)}` : ""}
           </button>
         </div>
       )}
@@ -197,7 +197,7 @@ export default function PlayingScreen({ players, buyLog, undoneEntry, dispatch }
                   {player.seat !== null && (
                     <span className={`seat-badge${player.isDealer ? " dealer" : ""}`}>{player.seat}</span>
                   )}
-                  {player.name}
+                  {displayName(player.name)}
                   {player.cashedOut && <span className="badge-left">Left</span>}
                 </span>
                 <span className="player-detail">
@@ -267,7 +267,7 @@ export default function PlayingScreen({ players, buyLog, undoneEntry, dispatch }
           <div className="player-list">
             {inactivePlayers.map((player) => (
               <div key={player.id} className="setup-player-row inactive">
-                <span className="player-name-inactive">{player.name}</span>
+                <span className="player-name-inactive">{displayName(player.name)}</span>
                 <button
                   className="btn-icon btn-readd"
                   onClick={() =>

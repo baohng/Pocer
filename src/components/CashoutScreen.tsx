@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Dispatch } from "react";
 import type { Player, Action } from "../types";
 import { CHIPS_PER_STACK } from "../constants";
-import { formatChips } from "../utils/format";
+import { displayName, formatChips } from "../utils/format";
 import { submitGameResult } from "../utils/api";
 
 interface Props {
@@ -104,7 +104,7 @@ export default function CashoutScreen({
           return (
             <div key={player.id} className="cashout-player-row item-animated" style={{ animationDelay: `${i * 0.04}s` }}>
               <div className="player-info">
-                <span className="player-name">{player.name}</span>
+                <span className="player-name">{displayName(player.name)}</span>
                 <span className="player-detail">
                   Bought: {formatChips(boughtIn)} chips
                 </span>
@@ -186,7 +186,7 @@ export default function CashoutScreen({
               return (
                 <div key={player.id} className="cashout-player-row cashout-early">
                   <div className="player-info">
-                    <span className="player-name">{player.name}</span>
+                    <span className="player-name">{displayName(player.name)}</span>
                     <span className="player-detail">
                       Bought: {formatChips(boughtIn)} chips &middot; Returned: {formatChips(player.chipsReturned ?? 0)} chips
                     </span>

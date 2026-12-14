@@ -1785,3 +1785,15 @@
     max-width: 860px;
   }
 }
+
+/* Secret unlock row on the stats screen */
+.stats-secret {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.stats-secret .player-name-input {
+  flex: 1;
+  min-width: 0;
+}

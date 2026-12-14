@@ -1,5 +1,5 @@
 import type { PlayerResult } from "../utils/results";
-import { formatVND } from "../utils/format";
+import { displayName, formatVND } from "../utils/format";
 
 interface Props {
   results: PlayerResult[];
@@ -14,12 +14,12 @@ export default function TipNote({ results }: Props) {
 
   return (
     <div className="tip-note">
-      Dealer {dealer.name} got a {formatVND(dealer.tipVND)} tip. Net amounts
+      Dealer {displayName(dealer.name)} got a {formatVND(dealer.tipVND)} tip. Net amounts
       above already include it:
       <ul>
         {payers.map((r) => (
           <li key={r.id}>
-            {r.name}: {formatVND(r.tipVND)}
+            {displayName(r.name)}: {formatVND(r.tipVND)}
           </li>
         ))}
       </ul>

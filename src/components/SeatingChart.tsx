@@ -1,4 +1,5 @@
 import type { Player } from "../types";
+import { displayName } from "../utils/format";
 
 interface Props {
   players: Player[]; // active players, already sorted by seat
@@ -33,7 +34,7 @@ export default function SeatingChart({ players }: Props) {
           }}
         >
           <span className="seat-number">{player.seat}</span>
-          <span className="seat-name">{player.name}</span>
+          <span className="seat-name">{displayName(player.name)}</span>
         </div>
       ))}
     </div>

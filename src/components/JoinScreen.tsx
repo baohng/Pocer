@@ -1,6 +1,6 @@
 import type { Session } from "../types";
 import { CHIPS_PER_STACK, VND_PER_STACK } from "../constants";
-import { formatChips } from "../utils/format";
+import { displayName, formatChips } from "../utils/format";
 
 interface Props {
   session: Session;
@@ -40,7 +40,7 @@ export default function JoinScreen({
           <ul className="join-player-list">
             {activePlayers.map((p) => (
               <li key={p.id}>
-                <span className="join-player-name">{p.name}</span>
+                <span className="join-player-name">{displayName(p.name)}</span>
                 <span className="join-player-stacks">
                   {p.stacksBought} stack{p.stacksBought > 1 ? "s" : ""}
                   {p.cashedOut && <span className="badge-left">Left</span>}

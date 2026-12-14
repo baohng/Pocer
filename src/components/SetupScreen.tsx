@@ -1,5 +1,6 @@
 import type { Dispatch } from "react";
 import type { Player, Action } from "../types";
+import { displayName, storedName } from "../utils/format";
 
 interface Props {
   players: Player[];
@@ -40,12 +41,12 @@ export default function SetupScreen({ players, dispatch }: Props) {
             <input
               type="text"
               className="player-name-input"
-              value={player.name}
+              value={displayName(player.name)}
               onChange={(e) =>
                 dispatch({
                   type: "SET_PLAYER_NAME",
                   playerId: player.id,
-                  name: e.target.value,
+                  name: storedName(e.target.value),
                 })
               }
               placeholder={`Player ${index + 1}`}
@@ -71,7 +72,7 @@ export default function SetupScreen({ players, dispatch }: Props) {
           <div className="player-list">
             {inactivePlayers.map((player, index) => (
               <div key={player.id} className="setup-player-row inactive item-animated" style={{ animationDelay: `${index * 0.04}s` }}>
-                <span className="player-name-inactive">{player.name}</span>
+                <span className="player-name-inactive">{displayName(player.name)}</span>
                 <button
                   className="btn-icon btn-readd"
                   onClick={() =>
